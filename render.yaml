@@ -1,0 +1,21 @@
+# Render blueprint: one Node web service. The Mailgun key is sync:false so
+# Render prompts for it in the dashboard — it never lives in the repo.
+services:
+  - type: web
+    name: va-2122a-intake
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: MAILGUN_API_KEY
+        sync: false
+      - key: MAILGUN_DOMAIN
+        value: lexsora.us
+      - key: MAIL_TO
+        value: jsilva@campionelawpa.com
+      - key: MAIL_FROM
+        value: VA Intake <va-intake@lexsora.us>
+      - key: DEV_ROUTES
+        value: "0"

@@ -111,6 +111,9 @@ body {
   border-radius: 4px;
   touch-action: none;   /* let the pad capture finger strokes on phones */
   display: block;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 #website { position: absolute; left: -5000px; }

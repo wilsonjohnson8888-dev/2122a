@@ -4,6 +4,7 @@
 // static page.
 import express from 'express';
 import dotenv from 'dotenv';
+import { PNG } from 'pngjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -42,7 +43,20 @@ function validate(body) {
   if (!v.state?.trim()) errors.push('State is required.');
   if (digits(v.zip).length < 5) errors.push('ZIP code is required.');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email ?? '')) errors.push('A valid email address is required.');
-  if (!String(body?.signaturePng ?? '').startsWith('data:image/png;base64,')) errors.push('Signature is required.');
+  const sig = String(body?.signaturePng ?? '');
+  if (!sig.startsWith('data:image/png;base64,')) {
+    errors.push('Signature is required.');
+  } else {
+    // pdf-lib's PNG parser can spin forever on malformed bytes, which would
+    // wedge the whole event loop — reject anything pngjs can't decode.
+    try {
+      const buf = Buffer.from(sig.slice('data:image/png;base64,'.length), 'base64');
+      if (buf.length > 512 * 1024) throw new Error('too large');
+      PNG.sync.read(buf);
+    } catch {
+      errors.push('The signature image is invalid. Please clear the pad and sign again.');
+    }
+  }
   return errors;
 }
 
@@ -106,6 +120,21 @@ app.post('/api/submit', async (req, res) => {
 
 if (DEV_ROUTES === '1') {
   app.get('/dev/last.pdf', (_req, res) => res.sendFile(path.join(ROOT, 'last-submission.pdf')));
+
+  // Same fill as /api/submit but no email — for testing display logic without
+  // spending Mailgun sends or spamming the intake inbox.
+  app.post('/dev/fill', async (req, res) => {
+    try {
+      const errors = validate(req.body);
+      if (errors.length) return res.status(400).json({ ok: false, errors });
+      const pdfBytes = await fill2122a({ ...req.body, dateSigned: req.body.dateSigned ?? '01/01/2026' }, firm);
+      const out = path.join(ROOT, 'sample-filled-2122a.pdf');
+      writeFileSync(out, pdfBytes);
+      res.json({ ok: true, wrote: out });
+    } catch (err) {
+      res.status(500).json({ ok: false, errors: [err.message] });
+    }
+  });
 }
 
 app.get('/health', (_req, res) => res.json({ ok: true }));

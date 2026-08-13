@@ -33,46 +33,86 @@
   const ctx = canvas.getContext('2d');
   let drawn = false;
   let drawing = false;
+  let last = null;
 
-  // Match the bitmap to the CSS box (and device pixels) once the layout settles,
-  // otherwise strokes land offset from the pointer.
-  function sizeCanvas() {
-    const rect = canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
-    ctx.scale(dpr, dpr);
+  function penStyle() {
     ctx.lineWidth = 2.2;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.strokeStyle = '#101828';
+    ctx.fillStyle = '#101828';
+  }
+
+  // Match the bitmap to the CSS box (and device pixels), otherwise strokes land
+  // offset from the pointer. Resizing the bitmap wipes both pixels and context
+  // state, so preserve any existing ink and re-apply the pen.
+  function sizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width) return;
+    const dpr = window.devicePixelRatio || 1;
+    const keep = drawn ? canvas.toDataURL('image/png') : null;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    penStyle();
+    if (keep) {
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+      img.src = keep;
+    }
   }
   sizeCanvas();
+  window.addEventListener('resize', sizeCanvas);
 
   const pos = (e) => {
     const r = canvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
-  canvas.addEventListener('pointerdown', (e) => {
-    try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic events have no capturable pointer */ }
+  function strokeStart(p) {
     drawing = true;
-    const p = pos(e);
+    last = p;
+    // A bare tap should still leave ink — real pads count dots.
     ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-  });
-  canvas.addEventListener('pointermove', (e) => {
+    ctx.arc(p.x, p.y, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+    drawn = true;
+  }
+  function strokeMove(p) {
     if (!drawing) return;
-    const p = pos(e);
+    ctx.beginPath();
+    ctx.moveTo(last.x, last.y);
     ctx.lineTo(p.x, p.y);
     ctx.stroke();
+    last = p;
     drawn = true;
-  });
-  const stop = () => { drawing = false; };
-  canvas.addEventListener('pointerup', stop);
-  canvas.addEventListener('pointercancel', stop);
+  }
+  const strokeEnd = () => { drawing = false; };
+
+  if (window.PointerEvent) {
+    // preventDefault keeps the drag from scrolling/selecting instead of inking.
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic events have no capturable pointer */ }
+      strokeStart(pos(e));
+    });
+    canvas.addEventListener('pointermove', (e) => { e.preventDefault(); strokeMove(pos(e)); });
+    canvas.addEventListener('pointerup', strokeEnd);
+    canvas.addEventListener('pointercancel', strokeEnd);
+  } else {
+    // Ancient browsers without pointer events: mouse + touch fallbacks.
+    canvas.addEventListener('mousedown', (e) => { e.preventDefault(); strokeStart(pos(e)); });
+    canvas.addEventListener('mousemove', (e) => strokeMove(pos(e)));
+    window.addEventListener('mouseup', strokeEnd);
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); strokeStart(pos(e.touches[0])); }, { passive: false });
+    canvas.addEventListener('touchmove', (e) => { e.preventDefault(); strokeMove(pos(e.touches[0])); }, { passive: false });
+    canvas.addEventListener('touchend', strokeEnd);
+  }
 
   $('sigClear').addEventListener('click', () => {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
     drawn = false;
   });
 
