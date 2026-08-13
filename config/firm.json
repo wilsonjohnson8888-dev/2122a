@@ -1,0 +1,18 @@
+{
+  "_comment": "Representative (Section III) prefill. Blank values are simply left empty on the PDF for the firm to complete by hand. repType: attorney | agent | individual_14_630 | vso_representative",
+  "firmName": "Campione Law, P.A.",
+  "repFirstName": "",
+  "repMiddleInitial": "",
+  "repLastName": "",
+  "repType": "attorney",
+  "vsoOrganization": "",
+  "street": "",
+  "apt": "",
+  "city": "",
+  "state": "",
+  "country": "",
+  "zip": "",
+  "phone": "",
+  "repEmail": "",
+  "adminStaffNames": ""
+}

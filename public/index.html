@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VA Form 21-22a — Medical Records Authorization</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="wrap">
+  <form id="intake" novalidate>
+    <p class="intro">To gather your medical records, we need you to fill out a 21-22a form.
+      This form will allow us to request your records directly from the VA.</p>
+    <hr class="rule">
+
+    <h2 class="section-title">First, Middle Initial, Last</h2>
+    <div class="field">
+      <label for="firstName">First Name</label>
+      <input id="firstName" name="firstName" autocomplete="given-name" required>
+    </div>
+    <div class="row">
+      <div class="field grow-0">
+        <label for="middleInitial">M.I.</label>
+        <input id="middleInitial" name="middleInitial" maxlength="1" size="2">
+      </div>
+      <div class="field">
+        <label for="lastName">Last Name</label>
+        <input id="lastName" name="lastName" autocomplete="family-name" required>
+      </div>
+    </div>
+
+    <h2 class="section-title">Social Security Number</h2>
+    <details class="why">
+      <summary>*Why we need your SSN* &#9432;</summary>
+      <p>The VA identifies your claims file by your Social Security Number. It goes only
+        on your official VA Form 21-22a, which is sent directly to our office over an
+        encrypted connection. It is not stored on this website.</p>
+    </details>
+    <div class="field ssn-field">
+      <label for="ssn">SSN</label>
+      <input id="ssn" name="ssn" inputmode="numeric" autocomplete="off" required
+             placeholder="###-##-####" data-masked="true" type="password">
+      <button type="button" class="eye" id="ssnToggle" aria-label="Show SSN">&#128065;</button>
+    </div>
+
+    <h2 class="section-title">Date of Birth</h2>
+    <div class="field">
+      <label for="dob">MM/DD/YYYY</label>
+      <input id="dob" name="dob" inputmode="numeric" placeholder="MM/DD/YYYY" maxlength="10" required>
+    </div>
+
+    <h2 class="section-title">VA File Number (if applicable)</h2>
+    <div class="field">
+      <label for="vaFileNumber">File Number</label>
+      <input id="vaFileNumber" name="vaFileNumber">
+    </div>
+
+    <h2 class="section-title">Service Number (if applicable)</h2>
+    <div class="field">
+      <label for="serviceNumber">Service Number</label>
+      <input id="serviceNumber" name="serviceNumber">
+    </div>
+
+    <h2 class="section-title">Select Your Branch of Service</h2>
+    <div class="branches" role="radiogroup" aria-label="Branch of service">
+      <label><input type="radio" name="branch" value="army" required><span>Army</span></label>
+      <label><input type="radio" name="branch" value="navy"><span>Navy</span></label>
+      <label><input type="radio" name="branch" value="air_force"><span>Air Force</span></label>
+      <label><input type="radio" name="branch" value="marine_corps"><span>Marine Corps</span></label>
+      <label><input type="radio" name="branch" value="coast_guard"><span>Coast Guard</span></label>
+      <label><input type="radio" name="branch" value="space_force"><span>Space Force</span></label>
+      <label><input type="radio" name="branch" value="noaa"><span>NOAA</span></label>
+      <label><input type="radio" name="branch" value="usphs"><span>USPHS</span></label>
+    </div>
+
+    <hr class="rule">
+    <h2 class="section-title">Full Mailing Address</h2>
+    <div class="field">
+      <label for="street">Street</label>
+      <input id="street" name="street" autocomplete="address-line1" required>
+    </div>
+    <div class="field">
+      <label for="apt">Apt/Unit</label>
+      <input id="apt" name="apt" autocomplete="address-line2">
+    </div>
+    <div class="field">
+      <label for="city">City</label>
+      <input id="city" name="city" autocomplete="address-level2" required>
+    </div>
+    <div class="field">
+      <label for="state">State/Province</label>
+      <input id="state" name="state" autocomplete="address-level1" maxlength="4" placeholder="FL" required>
+    </div>
+    <div class="field">
+      <label for="country">Country</label>
+      <input id="country" name="country" autocomplete="country" value="USA" required>
+    </div>
+    <div class="field">
+      <label for="zip">ZIP Code</label>
+      <input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10" required>
+    </div>
+
+    <h2 class="section-title">Phone Number</h2>
+    <div class="field">
+      <label for="phone">Phone Number</label>
+      <input id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="(555) 555-5555">
+    </div>
+
+    <h2 class="section-title">Email Address (required)</h2>
+    <div class="field">
+      <label for="email">Email Address</label>
+      <input id="email" name="email" type="email" autocomplete="email" required>
+    </div>
+
+    <hr class="rule">
+    <h2 class="section-title">Authorizations</h2>
+    <p class="hint">These match the optional authorizations on the official form. Check the ones you agree to.</p>
+    <label class="consent"><input type="checkbox" id="authFirmStaff" checked>
+      <span>I authorize the VA to share my records with my representative's firm staff
+        (Item 19 on the form).</span></label>
+    <label class="consent"><input type="checkbox" id="authSensitive">
+      <span>I authorize release of any records relating to treatment for drug abuse, alcoholism,
+        HIV, or sickle cell anemia (Item 20). Leave unchecked if you prefer not to.</span></label>
+    <label class="consent"><input type="checkbox" id="authAddress">
+      <span>I authorize my representative to update my address in VA records on my behalf
+        (Item 22).</span></label>
+
+    <hr class="rule">
+    <h2 class="section-title">Signature (required)</h2>
+    <div class="sig-head"><button type="button" id="sigClear" aria-label="Clear signature">&#8630;</button></div>
+    <canvas id="sig" width="640" height="200"></canvas>
+
+    <!-- honeypot: humans never see or fill this -->
+    <input type="text" name="website" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <div id="errors" class="errors" role="alert" hidden></div>
+    <button type="submit" class="submit" id="submitBtn">Submit</button>
+  </form>
+
+  <section id="done" class="done" hidden>
+    <h2>Thank you!</h2>
+    <p>Your signed VA Form 21-22a has been sent to our office. We'll take it from here.</p>
+    <button type="button" class="submit" id="downloadBtn">Download a copy for your records</button>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
